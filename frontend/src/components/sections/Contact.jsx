@@ -1,7 +1,8 @@
 import { useState } from "react"
 
-function Contact() {
+const API_URL = "https://my-portfolio-backend-h963.onrender.com"
 
+function Contact() {
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -11,21 +12,17 @@ function Contact() {
   const [status, setStatus] = useState("")
 
   const handleChange = (e) => {
-
     setForm({
       ...form,
       [e.target.name]: e.target.value
     })
-
   }
 
   const handleSubmit = async (e) => {
-
     e.preventDefault()
 
     try {
-
-      const res = await fetch("http://localhost:5000/api/contact", {
+      const res = await fetch(`${API_URL}/api/contact`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -36,7 +33,6 @@ function Contact() {
       const data = await res.json()
 
       if (data.success) {
-
         setStatus("Message sent successfully!")
 
         setForm({
@@ -44,26 +40,20 @@ function Contact() {
           email: "",
           message: ""
         })
-
+      } else {
+        setStatus("Failed to send message.")
       }
-
     } catch (error) {
-
       console.error(error)
-
       setStatus("Something went wrong. Please try again.")
-
     }
-
   }
 
   return (
-
     <section
       id="contact"
       className="py-24 px-6 text-center max-w-3xl mx-auto"
     >
-
       <h2 className="text-3xl font-bold mb-6">
         Contact Me
       </h2>
@@ -73,13 +63,10 @@ function Contact() {
         feel free to send a message.
       </p>
 
-      {/* CONTACT FORM */}
-
       <form
         onSubmit={handleSubmit}
         className="flex flex-col gap-4 mb-12"
       >
-
         <input
           type="text"
           name="name"
@@ -116,10 +103,7 @@ function Contact() {
         >
           Send Message
         </button>
-
       </form>
-
-      {/* STATUS */}
 
       {status && (
         <p className="text-green-400 mb-10">
@@ -127,11 +111,8 @@ function Contact() {
         </p>
       )}
 
-      {/* DIRECT CONTACT LINKS */}
-
       <div className="flex flex-col gap-4 text-lg">
-
-                <a
+        <a
           href="https://mail.google.com/mail/?view=cm&fs=1&to=adeyeyebridget9@gmail.com"
           target="_blank"
           rel="noreferrer"
@@ -173,13 +154,9 @@ function Contact() {
         >
           💻 GitHub Profile
         </a>
-
       </div>
-
     </section>
-
   )
-
 }
 
 export default Contact

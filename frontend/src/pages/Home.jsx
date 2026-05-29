@@ -18,9 +18,10 @@ function Home({ repos }) {
 
   useEffect(() => {
 
-    fetch("http://localhost:5000/api/projects")
+    fetch("https://my-portfolio-backend-h963.onrender.com/api/projects")
       .then(res => res.json())
       .then(data => setProjects(data))
+      .catch(error => console.error(error))
 
   }, [])
 

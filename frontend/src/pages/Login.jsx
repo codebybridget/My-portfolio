@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 
+const API_URL = "https://my-portfolio-backend-h963.onrender.com"
+
 function Login() {
 
   const navigate = useNavigate()
@@ -24,7 +26,7 @@ function Login() {
       setError("")
 
       const res = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: {

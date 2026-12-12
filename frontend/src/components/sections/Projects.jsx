@@ -1,9 +1,14 @@
+
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
 import { useState } from "react"
-import { ExternalLink, Apple, Play } from "lucide-react"
+import {
+  ExternalLink,
+  Apple,
+  Play,
+  Code2
+} from "lucide-react"
 
-// Read Apple and Google Play links.
 function getStoreLinks(store) {
   const emptyLinks = {
     playStore: "",
@@ -29,7 +34,7 @@ function getStoreLinks(store) {
       }
     }
   } catch {
-    // Support older records containing a plain URL.
+    // Support older records.
   }
 
   if (typeof store === "string") {
@@ -68,6 +73,9 @@ function Projects({ projects = [] }) {
       : projects.filter(project =>
           project.tech?.includes(filter)
         )
+
+  const buttonStyle =
+    "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition"
 
   return (
     <section
@@ -128,6 +136,10 @@ function Projects({ projects = [] }) {
 
               const liveDemo = isValidUrl(project.demo || "")
                 ? project.demo
+                : ""
+
+              const githubLink = isValidUrl(project.github || "")
+                ? project.github
                 : ""
 
               return (
@@ -194,20 +206,32 @@ function Projects({ projects = [] }) {
                     </div>
                   </Link>
 
-                  {/* EXTERNAL PROJECT LINKS */}
+                  {/* PROJECT LINKS */}
 
-                  {(liveDemo || appleStore || playStore) && (
-                    <div className="px-6 pb-6 pt-2 flex flex-wrap gap-2">
+                  {(liveDemo || githubLink || appleStore || playStore) && (
+                    <div className="px-6 pb-6 pt-2 flex flex-wrap items-center gap-2">
 
                       {liveDemo && (
                         <a
                           href={liveDemo}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 bg-blue-600 text-white text-sm px-3 py-2 rounded-lg hover:bg-blue-500 transition"
+                          className={`${buttonStyle} bg-blue-600 text-white hover:bg-blue-500`}
                         >
-                          Live Website
-                          <ExternalLink size={14} />
+                          Live
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+
+                      {githubLink && (
+                        <a
+                          href={githubLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`${buttonStyle} border border-gray-600 text-white hover:border-blue-500`}
+                        >
+                          <Code2 size={15} />
+                          GitHub
                         </a>
                       )}
 
@@ -216,10 +240,11 @@ function Projects({ projects = [] }) {
                           href={appleStore}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 bg-white text-black text-sm px-3 py-2 rounded-lg hover:bg-gray-200 transition"
+                          className={`${buttonStyle} bg-white text-black hover:bg-gray-200`}
                         >
-                          <Apple size={16} />
-                          Apple Store
+                          <Apple size={15} />
+                          App Store
+                          <ExternalLink size={12} />
                         </a>
                       )}
 
@@ -228,10 +253,11 @@ function Projects({ projects = [] }) {
                           href={playStore}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 bg-green-600 text-white text-sm px-3 py-2 rounded-lg hover:bg-green-500 transition"
+                          className={`${buttonStyle} bg-green-600 text-white hover:bg-green-500`}
                         >
-                          <Play size={15} />
+                          <Play size={14} />
                           Play Store
+                          <ExternalLink size={12} />
                         </a>
                       )}
 

@@ -1,9 +1,13 @@
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
-import { Apple, Play, ExternalLink } from "lucide-react"
+import {
+  Apple,
+  Play,
+  ExternalLink,
+  Code2
+} from "lucide-react"
 import { API_URL } from "../../services/api"
 
-// Read Apple and Google Play links from the database.
 function getStoreLinks(store) {
   const emptyLinks = {
     playStore: "",
@@ -12,7 +16,6 @@ function getStoreLinks(store) {
 
   if (!store) return emptyLinks
 
-  // Support an object returned directly by the API.
   if (typeof store === "object") {
     return {
       playStore: store.playStore || "",
@@ -20,7 +23,6 @@ function getStoreLinks(store) {
     }
   }
 
-  // Support JSON stored as a string.
   try {
     const parsed = JSON.parse(store)
 
@@ -31,41 +33,26 @@ function getStoreLinks(store) {
       }
     }
   } catch {
-    // Support older records containing a single store URL.
+    // Support older records.
   }
 
-  // Identify an older plain URL by its domain.
   if (typeof store === "string") {
     if (store.includes("apps.apple.com")) {
-      return {
-        ...emptyLinks,
-        appleStore: store
-      }
+      return { ...emptyLinks, appleStore: store }
     }
 
     if (store.includes("play.google.com")) {
-      return {
-        ...emptyLinks,
-        playStore: store
-      }
+      return { ...emptyLinks, playStore: store }
     }
   }
 
   return emptyLinks
 }
 
-// Make sure store links are valid URLs.
 function isValidUrl(value) {
   try {
     const url = new URL(value)
-
-    return (
-      url.protocol === "https:" &&
-      (
-        url.hostname === "apps.apple.com" ||
-        url.hostname === "play.google.com"
-      )
-    )
+    return url.protocol === "https:" || url.protocol === "http:"
   } catch {
     return false
   }
@@ -86,7 +73,6 @@ function FeaturedProject() {
         }
 
         const data = await response.json()
-
         setProjects(Array.isArray(data) ? data : [])
       } catch (err) {
         console.error("Featured projects error:", err)
@@ -98,6 +84,9 @@ function FeaturedProject() {
 
     fetchProjects()
   }, [])
+
+  const buttonStyle =
+    "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition"
 
   return (
     <section
@@ -132,7 +121,6 @@ function FeaturedProject() {
             project.images?.[0] || project.image || ""
 
           const stack = project.stack || {}
-
           const storeLinks = getStoreLinks(project.store)
 
           const appleStore = isValidUrl(storeLinks.appleStore)
@@ -141,6 +129,14 @@ function FeaturedProject() {
 
           const playStore = isValidUrl(storeLinks.playStore)
             ? storeLinks.playStore
+            : ""
+
+          const liveLink = isValidUrl(project.demo || "")
+            ? project.demo
+            : ""
+
+          const githubLink = isValidUrl(project.github || "")
+            ? project.github
             : ""
 
           return (
@@ -170,8 +166,6 @@ function FeaturedProject() {
                 <h3 className="text-2xl font-semibold mb-3">
                   {project.title}
                 </h3>
-
-                {/* PROJECT DESCRIPTION */}
 
                 <p className="text-gray-400 mb-6">
                   {project.description}
@@ -231,67 +225,61 @@ function FeaturedProject() {
 
                 {/* PROJECT LINKS */}
 
-                <div className="flex flex-wrap gap-3">
+                {(liveLink || githubLink || appleStore || playStore) && (
+                  <div className="flex flex-wrap items-center gap-2">
 
-                  {/* LIVE WEBSITE */}
+                    {liveLink && (
+                      <a
+                        href={liveLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${buttonStyle} bg-blue-600 text-white hover:bg-blue-500`}
+                      >
+                        Live
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
 
-                  {project.demo && (
-                    <a
-                      href={project.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-500 transition"
-                    >
-                      Live Demo
-                      <ExternalLink size={16} />
-                    </a>
-                  )}
+                    {githubLink && (
+                      <a
+                        href={githubLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${buttonStyle} border border-gray-600 text-white hover:border-blue-500`}
+                      >
+                        <Code2 size={15} />
+                        GitHub
+                      </a>
+                    )}
 
-                  {/* APPLE APP STORE */}
+                    {appleStore && (
+                      <a
+                        href={appleStore}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${buttonStyle} bg-white text-black hover:bg-gray-200`}
+                      >
+                        <Apple size={15} />
+                        App Store
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
 
-                  {appleStore && (
-                    <a
-                      href={appleStore}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-white text-black px-4 py-2 rounded-lg hover:bg-gray-200 transition font-medium"
-                    >
-                      <Apple size={17} />
-                      Apple App Store
-                      <ExternalLink size={14} />
-                    </a>
-                  )}
+                    {playStore && (
+                      <a
+                        href={playStore}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${buttonStyle} bg-green-600 text-white hover:bg-green-500`}
+                      >
+                        <Play size={14} />
+                        Play Store
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
 
-                  {/* GOOGLE PLAY STORE */}
-
-                  {playStore && (
-                    <a
-                      href={playStore}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-500 transition font-medium"
-                    >
-                      <Play size={16} />
-                      Google Play Store
-                      <ExternalLink size={14} />
-                    </a>
-                  )}
-
-                  {/* GITHUB */}
-
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 border border-gray-600 px-4 py-2 rounded-lg hover:border-blue-500 transition"
-                    >
-                      GitHub
-                      <ExternalLink size={16} />
-                    </a>
-                  )}
-
-                </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           )

@@ -1,11 +1,58 @@
 import { useParams, Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
+import { ExternalLink, Apple } from "lucide-react"
 
 import Lightbox from "yet-another-react-lightbox"
 import "yet-another-react-lightbox/styles.css"
 
 import { API_URL } from "../services/api"
+
+// Read store links safely, including older project records.
+function getStoreLinks(store) {
+  if (!store) {
+    return {
+      playStore: "",
+      appleStore: ""
+    }
+  }
+
+  // Support an object returned directly by the API.
+  if (typeof store === "object") {
+    return {
+      playStore: store.playStore || "",
+      appleStore: store.appleStore || ""
+    }
+  }
+
+  // Support JSON stored as a string.
+  try {
+    const parsed = JSON.parse(store)
+
+    if (parsed && typeof parsed === "object") {
+      return {
+        playStore: parsed.playStore || "",
+        appleStore: parsed.appleStore || ""
+      }
+    }
+  } catch {
+    // An older project may contain one plain store URL.
+  }
+
+  return {
+    playStore: store.startsWith("http") ? store : "",
+    appleStore: ""
+  }
+}
+
+function isValidUrl(url) {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+  } catch {
+    return false
+  }
+}
 
 function ProjectPage() {
   const { id } = useParams()
@@ -78,6 +125,20 @@ function ProjectPage() {
     src: img
   })) || []
 
+  const storeLinks = getStoreLinks(project.store)
+
+  const playStore = isValidUrl(storeLinks.playStore)
+    ? storeLinks.playStore
+    : ""
+
+  const appleStore = isValidUrl(storeLinks.appleStore)
+    ? storeLinks.appleStore
+    : ""
+
+  const liveDemo = isValidUrl(project.demo || "")
+    ? project.demo
+    : ""
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }}
@@ -95,6 +156,51 @@ function ProjectPage() {
       <h1 className="text-4xl md:text-5xl font-bold mb-6">
         {project.title}
       </h1>
+
+      {/* PROJECT LINKS */}
+
+      {(liveDemo || appleStore || playStore) && (
+        <div className="flex flex-wrap items-center gap-3 mb-10">
+
+          {liveDemo && (
+            <a
+              href={liveDemo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-500 transition font-semibold"
+            >
+              Live Website
+              <ExternalLink size={17} />
+            </a>
+          )}
+
+          {appleStore && (
+            <a
+              href={appleStore}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-white text-black px-5 py-3 rounded-lg hover:bg-gray-200 transition font-semibold"
+            >
+              <Apple size={19} />
+              Apple App Store
+              <ExternalLink size={15} />
+            </a>
+          )}
+
+          {playStore && (
+            <a
+              href={playStore}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-3 rounded-lg hover:bg-green-500 transition font-semibold"
+            >
+              Google Play Store
+              <ExternalLink size={15} />
+            </a>
+          )}
+
+        </div>
+      )}
 
       {/* IMAGE GALLERY */}
 
@@ -156,21 +262,6 @@ function ProjectPage() {
               </span>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* LIVE DEMO */}
-
-      {project.demo && project.demo !== "#" && (
-        <div className="flex flex-wrap gap-4">
-          <a
-            href={project.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-blue-600 px-7 py-3 rounded-lg hover:bg-blue-500 transition font-semibold"
-          >
-            View Live Project ↗
-          </a>
         </div>
       )}
 

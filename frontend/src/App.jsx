@@ -2,6 +2,8 @@ import { useState, useEffect } from "react"
 import { Routes, Route, useLocation } from "react-router-dom"
 import { AnimatePresence } from "framer-motion"
 
+import { API_URL } from "./services/api"
+
 import ScrollProgress from "./components/layout/ScrollProgress"
 import Navbar from "./components/layout/Navbar"
 import Footer from "./components/layout/Footer"
@@ -12,54 +14,44 @@ import Admin from "./pages/Admin"
 import Login from "./pages/Login"
 
 function App() {
-
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [darkMode, setDarkMode] = useState(true)
+  const [darkMode] = useState(true)
   const [repos, setRepos] = useState([])
 
   const location = useLocation()
 
   useEffect(() => {
-
     const fetchRepos = async () => {
-
       try {
+        const res = await fetch(`${API_URL}/api/github`)
 
-        const res = await fetch("http://localhost:5000/api/github")
+        if (!res.ok) {
+          throw new Error("Failed to fetch GitHub repositories")
+        }
 
         const data = await res.json()
-
-        setRepos(data)
-
+        setRepos(Array.isArray(data) ? data : [])
       } catch (error) {
-
         console.error("Error fetching repositories:", error)
-
       }
-
     }
 
     fetchRepos()
-
   }, [])
 
   return (
-
-    <div className={darkMode ? "bg-gray-950 text-white min-h-screen" : "bg-white text-black min-h-screen"}>
-
+    <div
+      className={
+        darkMode
+          ? "bg-gray-950 text-white min-h-screen"
+          : "bg-white text-black min-h-screen"
+      }
+    >
       <ScrollProgress />
 
-      <Navbar
-        menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-      />
+      <Navbar />
 
       <AnimatePresence mode="wait">
-
         <Routes location={location} key={location.pathname}>
-
           <Route
             path="/"
             element={<Home repos={repos} />}
@@ -78,20 +70,17 @@ function App() {
               </ProtectedRoute>
             }
           />
-           <Route
+
+          <Route
             path="/login"
             element={<Login />}
           />
-          </Routes>
-
+        </Routes>
       </AnimatePresence>
 
       <Footer />
-
     </div>
-
   )
-
 }
 
 export default App

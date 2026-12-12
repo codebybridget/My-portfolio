@@ -1,6 +1,7 @@
 const express = require("express")
+const jwt = require("jsonwebtoken")
 
-const router = express.Router()
+const upload = require("../middleware/upload")
 
 const {
   getProjects,
@@ -9,20 +10,91 @@ const {
   deleteProject
 } = require("../controllers/projectController")
 
-/* GET ALL PROJECTS */
+const router = express.Router()
 
-router.get("/projects", getProjects)
+/* =====================================
+   ADMIN AUTHENTICATION
+===================================== */
 
-/* ADD PROJECT */
+const verifyAdmin = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization
 
-router.post("/projects", addProject)
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required. Please log in."
+      })
+    }
 
-/* UPDATE PROJECT */
+    const token = authHeader.split(" ")[1]
 
-router.put("/projects/:id", updateProject)
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    )
 
-/* DELETE PROJECT */
+    if (decoded.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Admin access required."
+      })
+    }
 
-router.delete("/projects/:id", deleteProject)
+    req.admin = decoded
+
+    next()
+
+  } catch (error) {
+    console.error("Admin authentication error:", error.message)
+
+    return res.status(401).json({
+      success: false,
+      message: "Your session is invalid or expired. Please log in again."
+    })
+  }
+}
+
+/* =====================================
+   GET ALL PROJECTS
+===================================== */
+
+router.get(
+  "/projects",
+  verifyAdmin,
+  getProjects
+)
+
+/* =====================================
+   ADD NEW PROJECT
+===================================== */
+
+router.post(
+  "/projects",
+  verifyAdmin,
+  upload.array("images", 8),
+  addProject
+)
+
+/* =====================================
+   UPDATE PROJECT
+===================================== */
+
+router.put(
+  "/projects/:id",
+  verifyAdmin,
+  upload.array("images", 8),
+  updateProject
+)
+
+/* =====================================
+   DELETE PROJECT
+===================================== */
+
+router.delete(
+  "/projects/:id",
+  verifyAdmin,
+  deleteProject
+)
 
 module.exports = router

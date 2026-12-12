@@ -1,48 +1,42 @@
-const mongoose = require("mongoose")
-const bcrypt = require("bcryptjs")
-
-const Admin = require("./models/Admin")
-
 require("dotenv").config()
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch(err => console.log(err))
+const mongoose = require("mongoose")
+const bcrypt = require("bcryptjs")
+const Admin = require("./models/Admin")
 
-async function createAdmin() {
-
+async function resetAdminPassword() {
   try {
+    await mongoose.connect(process.env.MONGO_URI)
 
-    const existingAdmin = await Admin.findOne({
-      email: "admin@portfolio.com"
-    })
+    console.log("MongoDB connected")
 
-    if (existingAdmin) {
-      console.log("Admin already exists")
-      process.exit()
+    const email = process.env.ADMIN_EMAIL
+    const password = process.env.ADMIN_PASSWORD
+
+    if (!email || !password) {
+      throw new Error("Admin email or password is missing from .env")
     }
 
-    const hashedPassword = await bcrypt.hash("admin123", 10)
+    const hashedPassword = await bcrypt.hash(password, 12)
 
-    const admin = new Admin({
-      email: "admin@portfolio.com",
-      password: hashedPassword
-    })
+    const admin = await Admin.findOneAndUpdate(
+      { email: email.trim().toLowerCase() },
+      { password: hashedPassword },
+      { new: true }
+    )
 
-    await admin.save()
+    if (!admin) {
+      console.log("Admin account not found.")
+      return
+    }
 
-    console.log("Admin created successfully")
-
-    process.exit()
+    console.log("Admin password updated successfully.")
 
   } catch (error) {
-
-    console.error(error)
-
-    process.exit(1)
-
+    console.error("Password reset failed:", error.message)
+  } finally {
+    await mongoose.disconnect()
   }
-
 }
 
-createAdmin()
+resetAdminPassword()

@@ -1,11 +1,11 @@
 import { motion } from "framer-motion"
 
 function About() {
-
   return (
-
-    <section id="about" className="py-24 px-6 max-w-5xl mx-auto">
-
+    <section
+      id="about"
+      className="py-24 px-6 max-w-5xl mx-auto"
+    >
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -17,12 +17,25 @@ function About() {
           About Me
         </h2>
 
+        <p className="text-gray-400 text-lg leading-relaxed text-center mb-6">
+          Hi, I'm Bridget Adeyeye, a Full-Stack Web Developer
+          passionate about building practical and user-friendly
+          web and mobile applications.
+        </p>
+
+        <p className="text-gray-400 text-lg leading-relaxed text-center mb-6">
+          I work with React, JavaScript, Node.js, Express.js
+          and MongoDB to develop complete applications, from
+          responsive user interfaces to backend services,
+          database management and API integration.
+        </p>
+
         <p className="text-gray-400 text-lg leading-relaxed text-center mb-12">
-          I'm Bridget Adeyeye, a full-stack web developer passionate about
-          building modern web applications using React, Node.js and APIs.
-          I enjoy creating fast, responsive and user-friendly digital products.
-          My focus is building scalable web applications that combine
-          beautiful UI with strong backend architecture.
+          I have independently developed several applications,
+          including MarketNest, a multi-vendor marketplace,
+          GB Gym, a gym management application, and My Diary,
+          a personal diary application. Both GB Gym and My Diary
+          are published on the Apple App Store.
         </p>
 
         {/* STATS */}
@@ -30,30 +43,39 @@ function About() {
         <div className="grid md:grid-cols-3 gap-8 text-center">
 
           <div className="p-6 border border-gray-800 rounded-xl">
+
             <h3 className="text-4xl font-bold text-blue-400">
               10+
             </h3>
+
             <p className="text-gray-400 mt-2">
-              Projects Built
+              Projects Developed
             </p>
+
           </div>
 
           <div className="p-6 border border-gray-800 rounded-xl">
+
             <h3 className="text-4xl font-bold text-blue-400">
-              2+
+              2
             </h3>
+
             <p className="text-gray-400 mt-2">
-              Years Coding
+              Published iOS Apps
             </p>
+
           </div>
 
           <div className="p-6 border border-gray-800 rounded-xl">
+
             <h3 className="text-4xl font-bold text-blue-400">
-              5+
+              MERN
             </h3>
+
             <p className="text-gray-400 mt-2">
-              Technologies
+              Full-Stack Development
             </p>
+
           </div>
 
         </div>
@@ -61,9 +83,7 @@ function About() {
       </motion.div>
 
     </section>
-
   )
-
 }
 
 export default About

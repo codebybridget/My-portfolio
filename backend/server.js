@@ -8,137 +8,133 @@ const nodemailer = require("nodemailer")
 const authRoute = require("./routes/auth")
 const adminRoute = require("./routes/admin")
 
-const Project = require("./models/Project")
+const {
+  getProjects,
+  getProjectById
+} = require("./controllers/projectController")
 
 const app = express()
 
-/* DATABASE */
+/* ================================
+   DATABASE CONNECTION
+================================ */
 
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch(err => console.log(err))
+  .then(() => {
+    console.log("MongoDB connected successfully")
+  })
+  .catch((error) => {
+    console.error("MongoDB connection failed:", error)
+  })
 
-/* MIDDLEWARE */
+/* ================================
+   MIDDLEWARE
+================================ */
 
 app.use(cors())
+
 app.use(express.json())
+
+app.use(express.urlencoded({ extended: true }))
+
 app.use("/uploads", express.static("uploads"))
 
-/* ROUTES */
+/* ================================
+   AUTHENTICATION ROUTES
+================================ */
 
 app.use("/api/auth", authRoute)
+
+/* ================================
+   ADMIN ROUTES
+================================ */
+
 app.use("/api/admin", adminRoute)
 
-/* PROJECT ROUTES */
+/* ================================
+   PUBLIC PROJECT ROUTES
+================================ */
 
-app.get("/api/projects", async (req, res) => {
+// Get all projects
+app.get("/api/projects", getProjects)
 
-  try {
+// Get a single project
+app.get("/api/projects/:id", getProjectById)
 
-    const projects = await Project.find().sort({
-      createdAt: -1
-    })
-
-    res.json(projects)
-
-  } catch (error) {
-
-    console.error(error)
-
-    res.status(500).json({
-      message: "Failed to fetch projects"
-    })
-
-  }
-
-})
-
-app.get("/api/projects/:id", async (req, res) => {
-
-  try {
-
-    const project = await Project.findById(req.params.id)
-
-    if (!project) {
-
-      return res.status(404).json({
-        message: "Project not found"
-      })
-
-    }
-
-    res.json(project)
-
-  } catch (error) {
-
-    console.error(error)
-
-    res.status(500).json({
-      message: "Failed to fetch project"
-    })
-
-  }
-
-})
-
-/* ROOT */
+/* ================================
+   ROOT ROUTE
+================================ */
 
 app.get("/", (req, res) => {
-  res.send("Portfolio API is running")
+  res.status(200).send("Portfolio API is running")
 })
 
-/* GITHUB API */
+/* ================================
+   GITHUB API
+================================ */
 
 app.get("/api/github", async (req, res) => {
-
   try {
-
     const response = await fetch(
-      "https://api.github.com/users/codebybridget/repos"
+      "https://api.github.com/users/codebybridget/repos",
+      {
+        headers: {
+          Accept: "application/vnd.github+json"
+        }
+      }
     )
+
+    if (!response.ok) {
+      throw new Error("GitHub API request failed")
+    }
 
     const data = await response.json()
 
-    const repos = data.slice(0, 6)
+    const repos = Array.isArray(data)
+      ? data.slice(0, 6)
+      : []
 
-    res.json(repos)
+    res.status(200).json(repos)
 
   } catch (error) {
-
-    console.error(error)
+    console.error("GitHub API error:", error)
 
     res.status(500).json({
-      message: "Failed to fetch GitHub repos"
+      message: "Failed to fetch GitHub repositories"
     })
-
   }
-
 })
 
-/* CONTACT FORM */
+/* ================================
+   CONTACT FORM
+================================ */
 
 app.post("/api/contact", async (req, res) => {
-
   const { name, email, message } = req.body
 
+  if (!name || !email || !message) {
+    return res.status(400).json({
+      success: false,
+      message: "Please complete all contact form fields"
+    })
+  }
+
   try {
-
     const transporter = nodemailer.createTransport({
-
       service: "gmail",
 
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
       }
-
     })
 
     await transporter.sendMail({
-
       from: process.env.EMAIL_USER,
 
       to: process.env.EMAIL_USER,
+
+      replyTo: email,
 
       subject: `New Portfolio Message from ${name}`,
 
@@ -159,35 +155,41 @@ app.post("/api/contact", async (req, res) => {
 
         <p>${message}</p>
       `
-
     })
 
-    console.log("Email sent successfully")
+    console.log("Contact email sent successfully")
 
-    res.json({
+    res.status(200).json({
       success: true,
       message: "Message sent successfully"
     })
 
   } catch (error) {
-
-    console.error(error)
+    console.error("Contact form error:", error)
 
     res.status(500).json({
       success: false,
       message: "Failed to send message"
     })
-
   }
-
 })
 
-/* SERVER */
+/* ================================
+   ERROR HANDLING
+================================ */
+
+app.use((req, res) => {
+  res.status(404).json({
+    message: "Route not found"
+  })
+})
+
+/* ================================
+   SERVER
+================================ */
 
 const PORT = process.env.PORT || 5000
 
 app.listen(PORT, () => {
-
   console.log(`Server running on port ${PORT}`)
-
 })

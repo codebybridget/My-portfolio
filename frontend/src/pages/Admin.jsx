@@ -23,7 +23,8 @@ function Admin() {
     tech: "",
     github: "",
     demo: "",
-    store: "",
+    playStore: "",
+    appleStore: "",
     category: "",
     frontend: "",
     backend: "",
@@ -35,6 +36,8 @@ function Admin() {
   const [existingImages, setExistingImages] = useState([])
   const [selectedFiles, setSelectedFiles] = useState([])
   const [previews, setPreviews] = useState([])
+  const [playStoreEnabled, setPlayStoreEnabled] = useState(false)
+  const [appleStoreEnabled, setAppleStoreEnabled] = useState(false)
 
   const getToken = () => localStorage.getItem("token")
 
@@ -177,7 +180,8 @@ function Admin() {
       tech: "",
       github: "",
       demo: "",
-      store: "",
+      playStore: "",
+      appleStore: "",
       category: "",
       frontend: "",
       backend: "",
@@ -189,6 +193,8 @@ function Admin() {
     setExistingImages([])
     setSelectedFiles([])
     setPreviews([])
+    setPlayStoreEnabled(false)
+    setAppleStoreEnabled(false)
     setEditingId(null)
 
     if (fileInputRef.current) {
@@ -216,6 +222,16 @@ function Admin() {
       return
     }
 
+    if (playStoreEnabled && !form.playStore.trim()) {
+      setStatus("Please enter the Google Play Store URL or untick Google Play Store.")
+      return
+    }
+
+    if (appleStoreEnabled && !form.appleStore.trim()) {
+      setStatus("Please enter the Apple App Store URL or untick Apple App Store.")
+      return
+    }
+
     try {
       setSaving(true)
       setStatus("")
@@ -226,7 +242,15 @@ function Admin() {
       formData.append("description", form.description)
       formData.append("github", form.github)
       formData.append("demo", form.demo)
-      formData.append("store", form.store)
+
+      formData.append(
+        "store",
+        JSON.stringify({
+          playStore: playStoreEnabled ? form.playStore.trim() : "",
+          appleStore: appleStoreEnabled ? form.appleStore.trim() : ""
+        })
+      )
+
       formData.append("category", form.category)
 
       formData.append(
@@ -307,6 +331,32 @@ function Admin() {
     }
   }
 
+  const getStoreLinks = (storeValue) => {
+    if (!storeValue) {
+      return { playStore: "", appleStore: "" }
+    }
+
+    try {
+      const parsed = typeof storeValue === "string"
+        ? JSON.parse(storeValue)
+        : storeValue
+
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return {
+          playStore: parsed.playStore || "",
+          appleStore: parsed.appleStore || ""
+        }
+      }
+    } catch {
+      // Older projects may contain one plain store URL.
+    }
+
+    return {
+      playStore: storeValue,
+      appleStore: ""
+    }
+  }
+
   /* =====================================
      EDIT PROJECT
   ===================================== */
@@ -314,7 +364,11 @@ function Admin() {
   const editProject = (project) => {
     resetForm()
 
+    const storeLinks = getStoreLinks(project.store)
+
     setEditingId(project._id)
+    setPlayStoreEnabled(Boolean(storeLinks.playStore))
+    setAppleStoreEnabled(Boolean(storeLinks.appleStore))
 
     setForm({
       title: project.title || "",
@@ -322,7 +376,8 @@ function Admin() {
       tech: project.tech?.join(", ") || "",
       github: project.github || "",
       demo: project.demo || "",
-      store: project.store || "",
+      playStore: storeLinks.playStore,
+      appleStore: storeLinks.appleStore,
       category: project.category || "",
       frontend: project.stack?.frontend || "",
       backend: project.stack?.backend || "",
@@ -387,8 +442,7 @@ function Admin() {
   /* =====================================
      ADMIN DASHBOARD
   ===================================== */
-
-  return (
+    return (
     <div className="min-h-screen bg-gray-950 text-white">
 
       <main className="max-w-7xl mx-auto px-6 py-12">
@@ -431,7 +485,6 @@ function Admin() {
               ["title", "Project Title"],
               ["github", "GitHub Link"],
               ["demo", "Live Demo Link"],
-              ["store", "App Store / Availability"],
               ["tech", "Technologies: React, Node.js, MongoDB"],
               ["category", "Category"],
               ["frontend", "Frontend"],
@@ -450,6 +503,69 @@ function Admin() {
               />
             ))}
 
+          </div>
+
+          {/* APP STORE AVAILABILITY */}
+
+          <div className="mt-6 rounded-xl border border-gray-700 bg-black/40 p-5">
+            <h3 className="font-semibold mb-2">App Store Availability</h3>
+            <p className="text-sm text-gray-400 mb-4">
+              Select where this app is available. You can choose one store or both.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <label className="flex items-center gap-3 rounded-lg border border-gray-700 p-4 cursor-pointer hover:border-blue-500">
+                <input
+                  type="checkbox"
+                  checked={playStoreEnabled}
+                  onChange={(e) => setPlayStoreEnabled(e.target.checked)}
+                  className="h-5 w-5 accent-blue-500"
+                />
+                <span className="font-medium">Google Play Store</span>
+              </label>
+
+              <label className="flex items-center gap-3 rounded-lg border border-gray-700 p-4 cursor-pointer hover:border-blue-500">
+                <input
+                  type="checkbox"
+                  checked={appleStoreEnabled}
+                  onChange={(e) => setAppleStoreEnabled(e.target.checked)}
+                  className="h-5 w-5 accent-blue-500"
+                />
+                <span className="font-medium">Apple App Store</span>
+              </label>
+            </div>
+
+            {playStoreEnabled && (
+              <div className="mt-4">
+                <label className="block text-sm text-gray-300 mb-2">
+                  Google Play Store URL
+                </label>
+                <input
+                  type="url"
+                  name="playStore"
+                  value={form.playStore}
+                  onChange={handleChange}
+                  placeholder="https://play.google.com/store/apps/details?id=..."
+                  className="w-full p-3 rounded-lg bg-gray-950 border border-gray-700 focus:border-blue-500 outline-none"
+                />
+              </div>
+            )}
+
+            {appleStoreEnabled && (
+              <div className="mt-4">
+                <label className="block text-sm text-gray-300 mb-2">
+                  Apple App Store URL
+                </label>
+                <input
+                  type="url"
+                  name="appleStore"
+                  value={form.appleStore}
+                  onChange={handleChange}
+                  placeholder="https://apps.apple.com/app/..."
+                  className="w-full p-3 rounded-lg bg-gray-950 border border-gray-700 focus:border-blue-500 outline-none"
+                />
+              </div>
+            )}
           </div>
 
           <textarea

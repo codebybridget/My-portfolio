@@ -1,7 +1,58 @@
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
 import { useState } from "react"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, Apple, Play } from "lucide-react"
+
+// Read Apple and Google Play links.
+function getStoreLinks(store) {
+  const emptyLinks = {
+    playStore: "",
+    appleStore: ""
+  }
+
+  if (!store) return emptyLinks
+
+  if (typeof store === "object") {
+    return {
+      playStore: store.playStore || "",
+      appleStore: store.appleStore || ""
+    }
+  }
+
+  try {
+    const parsed = JSON.parse(store)
+
+    if (parsed && typeof parsed === "object") {
+      return {
+        playStore: parsed.playStore || "",
+        appleStore: parsed.appleStore || ""
+      }
+    }
+  } catch {
+    // Support older records containing a plain URL.
+  }
+
+  if (typeof store === "string") {
+    if (store.includes("apps.apple.com")) {
+      return { ...emptyLinks, appleStore: store }
+    }
+
+    if (store.includes("play.google.com")) {
+      return { ...emptyLinks, playStore: store }
+    }
+  }
+
+  return emptyLinks
+}
+
+function isValidUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === "https:" || url.protocol === "http:"
+  } catch {
+    return false
+  }
+}
 
 function Projects({ projects = [] }) {
   const [filter, setFilter] = useState("All")
@@ -38,7 +89,8 @@ function Projects({ projects = [] }) {
           I've independently designed and developed.
         </p>
 
-        {/* Technology Filters */}
+        {/* TECHNOLOGY FILTERS */}
+
         {projects.length > 0 && (
           <div className="flex justify-center flex-wrap gap-3 mb-12">
             {filters.map(type => (
@@ -57,11 +109,26 @@ function Projects({ projects = [] }) {
           </div>
         )}
 
-        {/* Project Cards */}
+        {/* PROJECT CARDS */}
+
         {filteredProjects.length > 0 ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredProjects.map((project, index) => {
               const projectId = project._id || project.id
+
+              const storeLinks = getStoreLinks(project.store)
+
+              const appleStore = isValidUrl(storeLinks.appleStore)
+                ? storeLinks.appleStore
+                : ""
+
+              const playStore = isValidUrl(storeLinks.playStore)
+                ? storeLinks.playStore
+                : ""
+
+              const liveDemo = isValidUrl(project.demo || "")
+                ? project.demo
+                : ""
 
               return (
                 <motion.div
@@ -76,8 +143,9 @@ function Projects({ projects = [] }) {
                   whileHover={{ y: -6 }}
                   className="group overflow-hidden rounded-xl border border-gray-800 bg-gray-900 hover:border-blue-500 transition"
                 >
+                  {/* PROJECT IMAGE */}
+
                   <Link to={`/project/${projectId}`}>
-                    {/* Project Image */}
                     <div className="relative overflow-hidden h-56">
                       {project.images?.[0] ? (
                         <img
@@ -95,8 +163,9 @@ function Projects({ projects = [] }) {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                     </div>
 
-                    {/* Project Details */}
-                    <div className="p-6">
+                    {/* PROJECT DETAILS */}
+
+                    <div className="p-6 pb-3">
                       <h3 className="text-xl font-semibold mb-3 group-hover:text-blue-400 transition">
                         {project.title}
                       </h3>
@@ -105,8 +174,9 @@ function Projects({ projects = [] }) {
                         {project.description}
                       </p>
 
-                      {/* Technologies */}
-                      <div className="flex flex-wrap gap-2 mb-6">
+                      {/* TECHNOLOGIES */}
+
+                      <div className="flex flex-wrap gap-2 mb-5">
                         {project.tech?.map((tech, i) => (
                           <span
                             key={`${tech}-${i}`}
@@ -123,6 +193,50 @@ function Projects({ projects = [] }) {
                       </span>
                     </div>
                   </Link>
+
+                  {/* EXTERNAL PROJECT LINKS */}
+
+                  {(liveDemo || appleStore || playStore) && (
+                    <div className="px-6 pb-6 pt-2 flex flex-wrap gap-2">
+
+                      {liveDemo && (
+                        <a
+                          href={liveDemo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-blue-600 text-white text-sm px-3 py-2 rounded-lg hover:bg-blue-500 transition"
+                        >
+                          Live Website
+                          <ExternalLink size={14} />
+                        </a>
+                      )}
+
+                      {appleStore && (
+                        <a
+                          href={appleStore}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-white text-black text-sm px-3 py-2 rounded-lg hover:bg-gray-200 transition"
+                        >
+                          <Apple size={16} />
+                          Apple Store
+                        </a>
+                      )}
+
+                      {playStore && (
+                        <a
+                          href={playStore}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-green-600 text-white text-sm px-3 py-2 rounded-lg hover:bg-green-500 transition"
+                        >
+                          <Play size={15} />
+                          Play Store
+                        </a>
+                      )}
+
+                    </div>
+                  )}
                 </motion.div>
               )
             })}
